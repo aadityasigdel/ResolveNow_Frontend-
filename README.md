@@ -78,24 +78,21 @@ npm run dev
 
 
 ### 6.4 Step 4: Configure Environment Variables
-The environment configuration files `.env` must be created for both frontend and backend components and should include variables given below:
+Copy `.env.example` to `.env` in the project root:
 
-- Database configuration:
-	- `DB_HOST=`
-	- `DB_NAME=`
-	- `DB_USER=`
-	- `DB_PASSWORD=`
-	- `DB_PORT=`
-- Authentication secret:
-	- `JWT_SECRET=`
-- Application URL:
-	- `FRONTEND_URL=`
-- Google integration:
-	- `GOOGLE_CLIENT_ID=`
-	- `VITE_GOOGLE_CLIENT_ID=`
-	- `VITE_GOOGLE_MAPS_KEY=`
-- Email service configuration:
-	- `SENDGRID_API_KEY=`
+```bash
+cp .env.example .env
+```
+
+Configure the following variables in `.env`:
+
+| Variable | Description | Example / Default |
+| :--- | :--- | :--- |
+| `VITE_API_BASE_URL` | Backend REST & Socket API Base URL | `http://localhost:3000` (Local) / `https://resolvenow-lrb8.onrender.com` (Prod) |
+| `VITE_GOOGLE_CLIENT_ID` | Google OAuth 2.0 Client ID | `your-id.apps.googleusercontent.com` |
+| `VITE_GOOGLE_MAPS_KEY` | Google Maps JavaScript API Key (HTTP referrer restricted) | `your-restricted-maps-api-key` |
+
+> **Security Note:** Never commit `.env` containing live credentials to version control. For production deployments (e.g., Netlify), configure these environment variables directly within the hosting provider's dashboard so they are inlined securely during `npm run build`.
  
 ## 7. Database structure
 
