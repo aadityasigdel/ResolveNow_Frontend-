@@ -115,7 +115,6 @@ export default function RouteSetup() {
                     <Route path="/EditUser" element={<EditUser />} />
                     <Route path="/chat" element={<Chat />} />
                     <Route path="/Announcement" element={<Announcement />} />
-                    <Route path="/support" element={<Support />} />
                     <Route path="/user/:userId" element={<ViewProfile />} />
                 </Route>
 
@@ -148,12 +147,11 @@ export default function RouteSetup() {
                         path="/admin/flags"
                         element={<ComplaintModeration />}
                     />
+                    <Route
+                        path="/admin/complaints/edit/:complaintId"
+                        element={<EditComplaint />}
+                    />
                 </Route>
-
-                <Route
-                    path="/admin/complaints/edit/:complaintId"
-                    element={<EditComplaint />}
-                />
 
                 <Route element={<OrganizationProtection />}>
                     <Route
