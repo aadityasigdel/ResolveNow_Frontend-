@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "react-hot-toast";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import usePostData from "../../../hooks/PostData.js";
 import Navbar from "../../../widgets/navigation/Navbar";
+import { validateImageFile } from "../../../utils/fileValidation.js";
 
 import {
     FaBus,
@@ -43,6 +44,24 @@ export default function ComplaintSubmit() {
     const [showConfirmation, setShowConfirmation] = useState(false);
     const [formDataToSubmit, setFormDataToSubmit] = useState(null);
 
+    const fileInputRef = useRef(null);
+    const activeBlobUrlRef = useRef(null);
+
+    // Safely revoke active blob URL to prevent memory leaks (CQ-05)
+    const revokeBlobUrl = () => {
+        if (activeBlobUrlRef.current) {
+            URL.revokeObjectURL(activeBlobUrlRef.current);
+            activeBlobUrlRef.current = null;
+        }
+    };
+
+    // Cleanup active blob URL on component unmount
+    useEffect(() => {
+        return () => {
+            revokeBlobUrl();
+        };
+    }, []);
+
     const categories = [
         { value: "Infrastructure", icon: <FaRoad /> },
         { value: "Sanitation", icon: <MdCleanHands /> },
@@ -69,12 +88,51 @@ export default function ComplaintSubmit() {
     }, [responseError]);
 
     useEffect(() => {
-        if (typeof form.img_proof === "string") {
+        if (typeof form.img_proof === "string" && form.img_proof) {
             setImagePreview(form.img_proof);
         } else if (!form.img_proof) {
+            revokeBlobUrl();
             setImagePreview("");
         }
     }, [form.img_proof]);
+
+    const handleFileChange = async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        const validation = await validateImageFile(file);
+        if (!validation.valid) {
+            toast.error(validation.error);
+            if (fileInputRef.current) {
+                fileInputRef.current.value = "";
+            }
+            return;
+        }
+
+        // Revoke prior blob URL before creating a new one
+        revokeBlobUrl();
+
+        const previewUrl = URL.createObjectURL(file);
+        activeBlobUrlRef.current = previewUrl;
+        setImagePreview(previewUrl);
+
+        setForm((prev) => ({
+            ...prev,
+            img_proof: file,
+        }));
+    };
+
+    const handleRemoveImage = () => {
+        revokeBlobUrl();
+        setImagePreview("");
+        setForm((prev) => ({
+            ...prev,
+            img_proof: "",
+        }));
+        if (fileInputRef.current) {
+            fileInputRef.current.value = "";
+        }
+    };
 
     const handleChange = (e) => {
         setForm((prev) => ({
@@ -103,7 +161,7 @@ export default function ComplaintSubmit() {
         );
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
 
         const trimmedTitle = form.title.trim();
@@ -128,6 +186,13 @@ export default function ComplaintSubmit() {
 
         if (!form.img_proof) {
             return toast.error("Please upload an image proof!");
+        }
+
+        if (form.img_proof instanceof File) {
+            const validation = await validateImageFile(form.img_proof);
+            if (!validation.valid) {
+                return toast.error(validation.error);
+            }
         }
 
         const formData = new FormData();
@@ -316,27 +381,16 @@ export default function ComplaintSubmit() {
                                     </h2>
 
                                     <input
+                                        ref={fileInputRef}
                                         type="file"
-                                        accept="image/*"
-                                        required
-                                        onChange={(e) => {
-                                            const file = e.target.files[0];
-
-                                            if (!file) return;
-
-                                            
-                                            const previewUrl =
-                                                URL.createObjectURL(file);
-                                            setImagePreview(previewUrl);
-
-                                        
-                                            setForm((prev) => ({
-                                                ...prev,
-                                                img_proof: file,
-                                            }));
-                                        }}
+                                        accept="image/jpeg,image/png,image/webp"
+                                        required={!form.img_proof}
+                                        onChange={handleFileChange}
                                         className="w-full bg-[#0c1322] border border-[#2a3349] rounded-lg px-4 py-3 text-sm text-gray-400"
                                     />
+                                    <p className="mt-1.5 text-xs text-gray-500">
+                                        Max size: 5 MB. Supported formats: JPEG, PNG, WebP.
+                                    </p>
 
                                     {imagePreview && (
                                         <div className="relative mt-4 group">
@@ -351,12 +405,7 @@ export default function ComplaintSubmit() {
                                             />
                                             <button
                                                 type="button"
-                                                onClick={() =>
-                                                    setForm((p) => ({
-                                                        ...p,
-                                                        img_proof: "",
-                                                    }))
-                                                }
+                                                onClick={handleRemoveImage}
                                                 className="absolute top-2 right-2 p-1.5 bg-red-500/80 hover:bg-red-500 rounded-lg text-white transition opacity-0 group-hover:opacity-100"
                                             >
                                                 <FaTimes className="text-sm" />
