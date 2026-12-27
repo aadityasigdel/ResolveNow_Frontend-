@@ -35,6 +35,10 @@ playwright-report/
 .vite/
 .cache/
 
+# Local audit reports
+lint-*.json
+lint-*.log
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

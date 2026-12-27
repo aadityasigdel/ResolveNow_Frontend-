@@ -28,7 +28,7 @@ export default function AdminDashboard() {
                 token,
             );
         }
-    }, [token]);
+    }, [fetchData, token]);
 
     const statsData = useMemo(() => {
         if (!result?.stats) return [];

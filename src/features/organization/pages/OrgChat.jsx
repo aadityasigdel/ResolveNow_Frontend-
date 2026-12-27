@@ -49,7 +49,7 @@ export default function Chat() {
     useEffect(() => {
         if (!token) return;
         friendsApi.fetchData(`${API_URL}/api/friend/list`, token);
-    }, [token]);
+    }, [friendsApi, token]);
 
     const friendsList = Array.isArray(friendsApi.result?.data) ? friendsApi.result.data : [];
 

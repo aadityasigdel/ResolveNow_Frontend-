@@ -34,7 +34,7 @@ export default function FriendRequests({ requests, onRespond }) {
                 onRespond();
             }
         }
-    }, [acceptApi.result]);
+    }, [acceptApi.result, onRespond]);
 
     useEffect(() => {
         if (declineApi.result?.success) {
@@ -44,7 +44,7 @@ export default function FriendRequests({ requests, onRespond }) {
                 onRespond();
             }
         }
-    }, [declineApi.result]);
+    }, [declineApi.result, onRespond]);
 
     useEffect(() => {
         if (acceptApi.responseError) {

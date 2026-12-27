@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import { useSelector } from "react-redux";
 import useFetchData from "../../../hooks/FetchData.js";
@@ -17,6 +17,10 @@ export default function Friends() {
     const pendingApi = useFetchData();
     const sentApi = useFetchData();
     const searchUsersApi = useFetchData();
+    const { fetchData: fetchFriends } = friendsApi;
+    const { fetchData: fetchPending } = pendingApi;
+    const { fetchData: fetchSent } = sentApi;
+    const { fetchData: searchUsers } = searchUsersApi;
     const requestApi = usePostData();
     const removeApi = usePostData();
 
@@ -26,27 +30,27 @@ export default function Friends() {
   
     useEffect(() => {
         if (token) {
-            friendsApi.fetchData(
+            fetchFriends(
                 import.meta.env.VITE_API_BASE_URL + "/api/friend/list",
                 token,
             );
-            pendingApi.fetchData(
+            fetchPending(
                 import.meta.env.VITE_API_BASE_URL + "/api/friend/pending",
                 token,
             );
-            sentApi.fetchData(
+            fetchSent(
                 import.meta.env.VITE_API_BASE_URL + "/api/friend/sent",
                 token,
             );
         }
-    }, [token]);
+    }, [fetchFriends, fetchPending, fetchSent, token]);
 
-    const refreshFriends = () => {
-        friendsApi.fetchData(
+    const refreshFriends = useCallback(() => {
+        fetchFriends(
             import.meta.env.VITE_API_BASE_URL + "/api/friend/list",
             token,
         );
-    };
+    }, [fetchFriends, token]);
 
     const refreshPending = () => {
         pendingApi.fetchData(
@@ -55,28 +59,28 @@ export default function Friends() {
         );
     };
 
-    const refreshSent = () => {
-        sentApi.fetchData(
+    const refreshSent = useCallback(() => {
+        fetchSent(
             import.meta.env.VITE_API_BASE_URL + "/api/friend/sent",
             token,
         );
-    };
+    }, [fetchSent, token]);
 
    
     useEffect(() => {
         if (searchQuery.length < 2 || !token) {
-            searchUsersApi.fetchData("about:blank", token); 
+            searchUsers("about:blank", token); 
             return;
         }
 
         const timeout = setTimeout(() => {
             const url = `${import.meta.env.VITE_API_BASE_URL}/api/friend/search?q=${encodeURIComponent(searchQuery)}`;
             console.log("Search URL:", url); 
-            searchUsersApi.fetchData(url, token);
+            searchUsers(url, token);
         }, 400);
 
         return () => clearTimeout(timeout);
-    }, [searchQuery, token]);
+    }, [searchQuery, searchUsers, token]);
 
     useEffect(() => {
         if (requestApi.result?.success) {
@@ -84,7 +88,7 @@ export default function Friends() {
             setAddingUserId(null); 
             toast.success("Friend request sent successfully");
         }
-    }, [requestApi.result]);
+    }, [requestApi.result, refreshSent]);
 
     useEffect(() => {
         if (requestApi.responseError) {
@@ -99,7 +103,7 @@ export default function Friends() {
             setRemovingUserId(null); 
             toast.success("Friend removed successfully");
         }
-    }, [removeApi.result]);
+    }, [removeApi.result, refreshFriends]);
 
     useEffect(() => {
         if (removeApi.responseError) {

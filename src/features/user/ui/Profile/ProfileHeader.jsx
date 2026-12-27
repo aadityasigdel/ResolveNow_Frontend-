@@ -6,14 +6,6 @@ export default function ProfileHeader({ user }) {
     const navigate = useNavigate();
     if (!user) return null;
 
-    const initials = user.name
-        ? user.name
-            .split(" ")
-            .map((n) => n[0])
-            .join("")
-            .toUpperCase()
-        : "U";
-
     const handleNav = () => navigate("/EditUser");
 
   

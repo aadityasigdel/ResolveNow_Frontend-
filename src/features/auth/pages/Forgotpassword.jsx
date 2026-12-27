@@ -8,12 +8,15 @@ const ForgotPasswordForm = lazy(
     () => import("../ui/Forogtopassword/ForgotpasswordForm"),
 );
 
-const FeatureTag = ({ icon: Icon, text, colorClass }) => (
+const FeatureTag = ({ icon, text, colorClass }) => {
+    const Icon = icon;
+    return (
     <div className="flex items-center gap-2 bg-paper/10 backdrop-blur-sm rounded-full px-4 py-2">
         <Icon className={`${colorClass}`} />
         <span className="font-ui text-paper text-sm sm:text-base">{text}</span>
     </div>
-);
+    );
+};
 
 const ForgotPasswordPage = () => {
     return (

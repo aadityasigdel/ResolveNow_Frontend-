@@ -28,7 +28,7 @@ export function Harness() {
                         activeMenu="Dashboard"
                         headerText="Admin"
                     />
-                    <main className="mx-auto max-w-4xl p-6 space-y-10">
+                    <main className="mx-auto max-w-4xl p-6 space-y-10 lg:ml-64">
                         <section data-testid="button-section">
                             <h1 className="text-2xl font-display mb-4">Shared controls</h1>
                             {[

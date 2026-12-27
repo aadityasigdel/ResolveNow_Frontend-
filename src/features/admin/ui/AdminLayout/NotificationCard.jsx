@@ -12,29 +12,17 @@ const NotificationCard = ({
     userName,
     time,
     type = "info",
-    gradientFrom,
-    gradientTo,
     onDismiss,
 }) => {
-    const hasCustomGradient = Boolean(gradientFrom && gradientTo);
     const statusClass = STATUS_STYLES[type] || STATUS_STYLES.info;
 
     return (
         <div
-            className={`font-ui p-4 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 ${
-                hasCustomGradient ? "" : statusClass
-            }`}
-            style={
-                hasCustomGradient
-                    ? {
-                          background: `linear-gradient(135deg, ${gradientFrom}, ${gradientTo})`,
-                      }
-                    : undefined
-            }
+            className="font-ui rounded-xl border border-border bg-control p-4 text-primary"
         >
             <div className="flex justify-between items-start">
                 <div className="flex items-center gap-3">
-                    <span className="text-lg">
+                    <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${statusClass}`}>
                         {type === "error" ? <FaExclamation /> : <FaCheck />}
                     </span>
                     <div>

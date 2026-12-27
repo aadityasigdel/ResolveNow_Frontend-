@@ -42,7 +42,7 @@ export default function Review({ complaintId, onReviewSuccess, onLoadReviewCount
             `${API}/api/review/${complaintId}?page=${page}&limit=${LIMIT}`,
             token,
         );
-    }, [complaintId, page]);
+    }, [API, complaintId, fetchData, hasMore, page, token]);
 
     useEffect(() => {
         if (!result?.success) return;
@@ -189,7 +189,11 @@ export default function Review({ complaintId, onReviewSuccess, onLoadReviewCount
                         <div className="space-y-4">
                             <div className="relative rounded-xl overflow-hidden border border-border bg-recessed group">
                                 <img
-                                    src={`data:image/png;base64,${report.img_proof}`}
+                                    src={
+                                        report.img_proof.startsWith("http")
+                                            ? report.img_proof
+                                            : `data:image/png;base64,${report.img_proof}`
+                                    }
                                     className="w-full h-auto max-h-[300px] object-cover transition-transform duration-700 group-hover:scale-105"
                                     alt="Resolution proof"
                                 />

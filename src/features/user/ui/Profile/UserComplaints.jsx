@@ -18,7 +18,7 @@ export default function UserComplaints({ userId }) {
                 token,
             );
         }
-    }, [token, userId, page]);
+    }, [fetchData, token, userId, page]);
 
     useEffect(() => {
         if (result?.complaints) {

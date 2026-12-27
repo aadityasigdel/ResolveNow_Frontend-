@@ -14,10 +14,10 @@ export default function Chat() {
     const token = useSelector((s) => s.auth.token);
     const currentUser = useSelector((s) => s.auth.user);
 
-    const { fetchData, result, loading, responseError } = useFetchData();
+    const { fetchData, result } = useFetchData();
     const friendsApi = useFetchData();
     const { postData: createConversation, result: convResult } = usePostData();
-    const { postData: sendMessage, result: messageResult, loading: messageSending } = usePostData();
+    const { postData: sendMessage, loading: messageSending } = usePostData();
 
    
     const [activeConversation, setActiveConversation] = useState(null);
@@ -93,11 +93,6 @@ export default function Chat() {
         },
     );
 
-    const [fetchedTargets, setFetchedTargets] = useState({
-        orgs: false,
-        friends: false,
-    });
-
     useEffect(() => {
         if (!token) return;
 
@@ -114,7 +109,7 @@ export default function Chat() {
                 token,
             );
         }
-    }, [token, activeTab]);
+    }, [fetchData, friendsApi, token, activeTab]);
 
     useEffect(() => {
         if (result?.data) {
@@ -129,7 +124,7 @@ export default function Chat() {
     }, [friendsApi.result?.data]);
 
     const handleStartConversation = useCallback(
-        async (participantId, participantName, participantAvatar) => {
+        async (participantId) => {
             try {
                 await createConversation(
                     import.meta.env.VITE_API_BASE_URL + "/api/conversations",
@@ -142,7 +137,7 @@ export default function Chat() {
                 console.error("Error creating conversation:", error);
             }
         },
-        [token, currentUserId, currentUser, createConversation],
+        [token, createConversation],
     );
 
     useEffect(() => {
@@ -178,7 +173,7 @@ export default function Chat() {
 
     const handleOrganizationClick = useCallback(
         (org) => {
-            handleStartConversation(org.user_id, org.name, org.avatar);
+            handleStartConversation(org.user_id);
         },
         [handleStartConversation],
     );
@@ -187,8 +182,6 @@ export default function Chat() {
         (friend) => {
             handleStartConversation(
                 friend.user_id,
-                friend.name,
-                friend.user_avatar,
             );
         },
         [handleStartConversation],

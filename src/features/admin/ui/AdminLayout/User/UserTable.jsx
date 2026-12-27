@@ -1,6 +1,6 @@
 import UserRow from "./UserRow";
 
-const COLUMNS = ["ID", "Name", "Email", "Role", "Contact", "Actions"];
+const COLUMNS = ["ID", "Name", "Email", "Role", "Moderation", "Contact", "Actions"];
 
 export default function UserTable({ users, onSwitch, onToggleBlock, currentUserId, disabled }) {
     const validUsers = Array.isArray(users) ? users.filter((user) => user != null && typeof user === "object") : [];

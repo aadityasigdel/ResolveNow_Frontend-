@@ -55,11 +55,11 @@ export const THEME_PRESETS = [
 ];
 
 export const DEFAULT_CUSTOM_THEME = {
-    app: "#ece7dc",
-    surface: "#f6f2e9",
-    text: "#12151a",
-    accent: "#c1521f",
-    border: "#d8d0be",
+    app: "#edf1f7",
+    surface: "#f8fafc",
+    text: "#0f172a",
+    accent: "#2563eb",
+    border: "#cbd5e1",
 };
 
 const CUSTOM_CSS_VARS = [
@@ -117,9 +117,9 @@ function isDarkColor(hex) {
 
 export function getSavedTheme() {
     try {
-        return localStorage.getItem(THEME_STORAGE_KEY) || "warm";
+        return localStorage.getItem(THEME_STORAGE_KEY) || "slate";
     } catch {
-        return "warm";
+        return "slate";
     }
 }
 
@@ -141,7 +141,7 @@ export function clearCustomThemeVars() {
 export function applyTheme(themeId, customColors = getSavedCustomTheme()) {
     const root = document.documentElement;
     const validIds = new Set(THEME_PRESETS.map((t) => t.id));
-    const resolvedId = validIds.has(themeId) ? themeId : "warm";
+    const resolvedId = validIds.has(themeId) ? themeId : "slate";
 
     root.setAttribute("data-theme", resolvedId);
 

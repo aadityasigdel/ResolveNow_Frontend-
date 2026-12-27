@@ -30,7 +30,7 @@ export default function EditUser() {
                 token,
             );
         }
-    }, [userId, token]);
+    }, [fetchData, userId, token]);
 
     useEffect(() => {
         if (result?.user || result?.data) {
@@ -61,13 +61,16 @@ export default function EditUser() {
     };
 
     return (
-        <div data-theme="dark" className="app-shell">
-            <div className="max-w-3xl mx-auto p-6">
-                <header className="flex items-center gap-4 mb-6">
+        <div data-theme="dark" className="dashboard-shell">
+            <main className="dashboard-main"><div className="dashboard-container max-w-4xl">
+                <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between mb-8">
+                    <div className="flex items-center gap-4">
                     <button type="button" onClick={() => navigate(-1)} className="icon-button p-2" aria-label="Go back">
                         <span aria-hidden="true">←</span>
                     </button>
-                    <h1 className="page-title">Edit User</h1>
+                    <div><p className="eyebrow">ADMIN / USER MANAGEMENT</p><h1 className="page-title">Edit profile</h1><p className="page-subtitle">Update identity and organization information.</p></div>
+                    </div>
+                    <span className="status-pill status-pill--info capitalize">{role || "user"}</span>
                 </header>
 
                 <EditUserForm
@@ -79,7 +82,7 @@ export default function EditUser() {
                     error={responseError}
                     onCancel={() => navigate(-1)}
                 />
-            </div>
+            </div></main>
         </div>
     );
 }

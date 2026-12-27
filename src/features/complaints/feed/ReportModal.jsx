@@ -7,7 +7,7 @@ import usePostData from "../../../hooks/PostData";
 export default function ReportModal({ isOpen, onClose, complaintId }) {
     const token = useSelector((state) => state.auth.token);
     const { postData, responseError: postError } = usePostData();
-    const { fetchData, result, responseError, loading: resloading } = useFetchData();
+    const { fetchData, result, loading: resloading } = useFetchData();
     
     const [selectedOrg, setSelectedOrg] = useState("");
     const [error, setError] = useState("");
@@ -21,7 +21,7 @@ export default function ReportModal({ isOpen, onClose, complaintId }) {
         if (isOpen) {
             fetchData(`${import.meta.env.VITE_API_BASE_URL}/api/user/org/all`, token);
         }
-    }, [isOpen]);
+    }, [fetchData, isOpen, token]);
 
     useEffect(() => {
         if (postError) {

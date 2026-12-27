@@ -80,10 +80,10 @@ const ChatSidebar = memo(function ChatSidebar({
     console.log("organizations:", organizations);
     return (
         <div className="chat-list-pane flex flex-col bg-raised">
-            <div className="flex border-b border-border">
+            <div className="chat-tabs border-b border-border">
                 <button
                     onClick={() => setActiveTab("chats")}
-                    className={`flex-1 flex items-center justify-center gap-2 p-4 text-sm font-medium transition-colors cursor-pointer ${
+                    className={`chat-tab flex items-center justify-center gap-1.5 px-2 py-4 text-xs font-medium transition-colors cursor-pointer ${
                         activeTab === "chats"
                             ? "text-link border-b-2 border-border-focus"
                             : "text-secondary hover:text-primary hover:bg-control-hover"
@@ -99,7 +99,7 @@ const ChatSidebar = memo(function ChatSidebar({
                 </button>
                 <button
                     onClick={() => setActiveTab("friends")}
-                    className={`flex-1 flex items-center justify-center gap-2 p-4 text-sm font-medium transition-colors cursor-pointer ${
+                    className={`chat-tab flex items-center justify-center gap-1.5 px-2 py-4 text-xs font-medium transition-colors cursor-pointer ${
                         activeTab === "friends"
                             ? "text-link border-b-2 border-border-focus"
                             : "text-secondary hover:text-primary hover:bg-control-hover"
@@ -110,7 +110,7 @@ const ChatSidebar = memo(function ChatSidebar({
                 </button>
                 <button
                     onClick={() => setActiveTab("organizations")}
-                    className={`flex-1 flex items-center justify-center gap-2 p-4 text-sm font-medium transition-colors cursor-pointer ${
+                    className={`chat-tab flex items-center justify-center gap-1.5 px-2 py-4 text-xs font-medium transition-colors cursor-pointer ${
                         activeTab === "organizations"
                             ? "text-link border-b-2 border-border-focus"
                             : "text-secondary hover:text-primary hover:bg-control-hover"

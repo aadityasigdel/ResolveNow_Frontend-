@@ -19,7 +19,7 @@ export default function AdminSettings() {
         if (token && userId) {
             fetchData(`${import.meta.env.VITE_API_BASE_URL}/admin/user/${userId}`, token);
         }
-    }, [token, userId]);
+    }, [fetchData, token, userId]);
 
     const user = result?.user || result?.data;
 

@@ -121,6 +121,9 @@
     .app-shell {
         @apply min-h-screen bg-app text-primary font-ui;
     }
+    .app-shell--feed {
+        @apply h-[100dvh] overflow-x-hidden overflow-y-hidden;
+    }
 
     /* ---- Top navigation ---- */
     .app-navbar {
@@ -140,11 +143,48 @@
     .app-sidebar {
         @apply flex flex-col bg-raised border-r border-border text-primary;
     }
+    .app-sidebar--friends {
+        @apply min-h-0 overflow-hidden;
+    }
+
+    @media (max-width: 767px) {
+        .app-sidebar--friends.hidden {
+            display: none;
+        }
+    }
+
+    @media (min-width: 768px) {
+        .app-sidebar--friends.md\:block {
+            display: flex;
+        }
+    }
     .app-sidebar-header {
         @apply sticky top-0 bg-raised px-5 py-4 border-b border-border z-10 font-display font-semibold text-lg tracking-[-0.02em] text-primary;
     }
     .app-sidebar-item {
-        @apply flex items-center gap-3 p-2.5 rounded-xl hover:bg-control-hover cursor-pointer transition-colors duration-150 active:scale-[0.98];
+        @apply flex items-center gap-3 p-2.5 rounded-xl cursor-pointer active:scale-[0.98];
+    }
+
+    .chat-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        min-width: 0;
+        width: 100%;
+        align-items: stretch;
+        background: var(--color-raised);
+    }
+
+    .chat-tab {
+        min-width: 0;
+        width: 100%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        border-bottom: 2px solid transparent;
+    }
+
+    .chat-tab svg {
+        @apply shrink-0;
     }
 
     /* ---- Cards ---- */
@@ -154,7 +194,7 @@
 
     /* Editorial complaint card used in the feed */
     .feed-card {
-        @apply font-ui bg-raised rounded-2xl overflow-hidden mb-6 border border-border text-primary relative transition-colors duration-150 hover:border-border-hover/60;
+        @apply font-ui bg-raised rounded-2xl overflow-hidden mb-6 border border-border text-primary relative;
     }
     .feed-card--critical {
         @apply border-accent/40;
@@ -204,14 +244,66 @@
         @apply fixed bottom-6 right-6 w-14 h-14 bg-rust hover:bg-rust-hover rounded-full flex items-center justify-center shadow-lg text-paper transition-all duration-150 active:scale-95 cursor-pointer;
     }
 
+    .share-fab {
+        @apply fixed z-[60] bottom-6 right-6 flex items-center gap-2 rounded-xl bg-link px-5 py-3.5 text-sm font-medium text-paper shadow-xl active:scale-95;
+    }
+
+    .feed-scroll {
+        @apply min-h-0 overflow-y-auto;
+        scrollbar-gutter: stable;
+    }
+
+    @media (max-width: 767px) {
+        .share-fab {
+            @apply bottom-5 right-5 h-14 w-14 justify-center rounded-full p-0;
+        }
+
+        .share-fab span {
+            @apply sr-only;
+        }
+    }
+
     .empty-state {
         @apply text-center py-12 text-empty-text;
+    }
+
+    .feed-location-loading {
+        @apply mx-auto mb-6 flex max-w-xl items-center gap-4 rounded-2xl border border-border bg-raised px-5 py-4 text-left shadow-sm;
+    }
+
+    .feed-location-loading__icon {
+        @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-status-info text-lg text-status-info-text;
+    }
+
+    .feed-loading-pulse {
+        @apply ml-auto flex items-center gap-1.5;
+    }
+
+    .feed-loading-pulse span {
+        @apply h-2 w-2 rounded-full bg-link;
+        animation: feed-loading-dot 1.2s ease-in-out infinite;
+    }
+
+    .feed-loading-pulse span:nth-child(2) { animation-delay: 150ms; }
+    .feed-loading-pulse span:nth-child(3) { animation-delay: 300ms; }
+
+    .feed-skeleton-stack {
+        @apply mx-auto max-w-xl text-left;
+    }
+
+    @keyframes feed-loading-dot {
+        0%, 60%, 100% { opacity: .25; transform: translateY(0); }
+        30% { opacity: 1; transform: translateY(-3px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .feed-loading-pulse span { animation: none; opacity: .6; }
     }
 
     /* ---- Themed dashboard shell (admin / organization / user) ----
        Uses semantic tokens only, so it follows data-theme on the root. */
     .dashboard-shell {
-        @apply min-h-screen flex bg-app text-primary font-ui;
+        @apply min-h-[100dvh] flex bg-app text-primary font-ui;
     }
     .dashboard-main {
         @apply flex-1 min-w-0 p-6 lg:p-10 overflow-y-auto;
@@ -432,7 +524,7 @@
         @apply bg-status-success text-status-success-text;
     }
     .tile {
-        @apply bg-raised border border-border rounded-xl p-6 text-center hover:border-border-hover transition-colors duration-150;
+        @apply bg-raised border border-border rounded-xl p-6 text-center;
     }
     .tab-group {
         @apply flex gap-1 p-1 rounded-xl w-fit bg-recessed;
@@ -444,7 +536,7 @@
         @apply bg-selection text-primary;
     }
     .list-item {
-        @apply p-5 rounded-xl bg-control hover:bg-control-hover transition-colors duration-200;
+        @apply p-5 rounded-xl bg-control;
     }
     .list-item--highlight {
         @apply bg-status-info border border-status-info-border;
@@ -471,7 +563,7 @@
 
     /* ---- Stat tiles ---- */
     .stat-tile {
-        @apply p-6 rounded-lg bg-raised border border-border shadow-lg hover:shadow-xl transition-shadow duration-200 min-h-30 flex flex-col justify-between;
+        @apply p-6 rounded-lg bg-raised border border-border shadow-lg min-h-30 flex flex-col justify-between;
     }
     .stat-tile-label {
         @apply text-sm md:text-base text-secondary;
@@ -581,6 +673,9 @@
     }
     .btn-pill {
         @apply rounded-full;
+    }
+    .back-button {
+        @apply inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium text-secondary hover:text-primary hover:bg-control-hover transition-all duration-150 active:scale-[0.97] cursor-pointer;
     }
 
     /* ---- Choice buttons & switches ---- */

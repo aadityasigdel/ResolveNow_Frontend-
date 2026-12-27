@@ -2,7 +2,6 @@ import NotificationCard from "./NotificationCard";
 
 const NotificationsList = ({
     notifications = [],
-    title = "Recent Activity",
     emptyMessage = "No notifications available",
     maxItems = 5,
     showDismiss = true,

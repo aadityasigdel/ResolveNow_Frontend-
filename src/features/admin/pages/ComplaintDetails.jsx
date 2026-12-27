@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import { IoMdArrowRoundBack } from "react-icons/io";
 import { useSelector } from "react-redux";
@@ -20,16 +20,23 @@ export default function ComplaintDetails() {
     const token = useSelector((state) => state.auth.token);
 
     const { fetchData, result, loading, responseError } = useFetchData();
+    const { fetchData: fetchHistory, result: historyResult } = useFetchData();
+    const [history, setHistory] = useState([]);
 
     useEffect(() => {
         if (token && complaintId) {
             fetchData(`${import.meta.env.VITE_API_BASE_URL}/admin/complaints/${complaintId}`, token);
+            fetchHistory(`${import.meta.env.VITE_API_BASE_URL}/admin/complaints/${complaintId}/history`, token);
         }
-    }, [complaintId, token]);
+    }, [complaintId, fetchData, fetchHistory, token]);
 
     useEffect(() => {
         if (responseError) toast.error(responseError);
     }, [responseError]);
+
+    useEffect(() => {
+        if (historyResult?.success) setHistory(historyResult.history || []);
+    }, [historyResult]);
 
     const complaint = result?.complaint;
 
@@ -68,6 +75,20 @@ export default function ComplaintDetails() {
                         </div>
 
                         <ComplaintTimeline complaint={complaint} />
+
+                        {history.length > 0 && (
+                            <InfoBlock title="Status audit history">
+                                <div className="space-y-2">
+                                    {history.map((event) => (
+                                        <p key={event.history_id} className="text-sm">
+                                            <strong>{event.from_status || "Created"} → {event.to_status}</strong>{" "}
+                                            by {event.changed_by_name || `User #${event.changed_by}`} on {new Date(event.created_at).toLocaleString()}
+                                            {event.reason ? ` — ${event.reason}` : ""}
+                                        </p>
+                                    ))}
+                                </div>
+                            </InfoBlock>
+                        )}
 
                         <InfoBlock title="Description">{complaint.description}</InfoBlock>
 

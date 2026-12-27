@@ -10,7 +10,6 @@ const ForgotPasswordForm = () => {
     const [email, setEmail] = useState("");
     const [isSubmitted, setIsSubmitted] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
-    const [error, setError] = useState("");
 
     const { postData, responseError } = usePostData();
 
@@ -32,7 +31,7 @@ const ForgotPasswordForm = () => {
             } else {
                 toast.error("Unable to send reset link right now. Please try again.");
             }
-        } catch (err) {
+        } catch {
             toast.error("Server error. Try again later.");
         } finally {
             setIsLoading(false);

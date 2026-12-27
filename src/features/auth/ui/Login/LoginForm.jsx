@@ -32,7 +32,6 @@ const LoginForm = () => {
     const { fetchData: verifyEmail, result: verifyResult, responseError: verifyError } = useDynamicFetchData();
     
     const { isAuthenticated, user, error } = useSelector((state) => state.auth);
-    const [showErrorPopup, setShowErrorPopup] = useState(false);
     const [isUnverified, setIsUnverified] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
 
@@ -52,7 +51,7 @@ const LoginForm = () => {
                 url: `${import.meta.env.VITE_API_BASE_URL}/auth/verify-email/${token}`,
             });
         }
-    }, [location, navigate]);
+    }, [location, navigate, verifyEmail]);
 
     useEffect(() => {
         if (verifyResult?.success) {
@@ -86,6 +85,7 @@ const LoginForm = () => {
             dispatch(
                 loginSuccess({
                     token: result.token,
+                    refreshToken: result.refreshToken,
                     user: result.user,
                     rememberMe: formData.rememberMe,
                 }),
@@ -98,7 +98,7 @@ const LoginForm = () => {
                 dispatch(loginFailure(responseError));
             }
         }
-    }, [result, responseError, dispatch]);
+    }, [result, responseError, dispatch, formData.rememberMe]);
 
     const handleResendVerification = async () => {
         if (!formData.email) {

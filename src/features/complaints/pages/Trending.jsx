@@ -24,7 +24,6 @@ export default function Trending() {
     const [searchAllComplaints, setSearchAllComplaints] = useState(false);
 
     const [priority, setPriority] = useState("all");
-    const [sortBy, setSortBy] = useState("none");
     const [onlyCritical, setOnlyCritical] = useState(false);
 
     const [showFilters, setShowFilters] = useState(false);
@@ -180,12 +179,14 @@ export default function Trending() {
                         }),
                     );
                 }
-            } catch (error) {}
+            } catch (error) {
+                console.error("Unable to load review counts:", error);
+            }
         };
 
         const timer = setTimeout(fetchReviewCounts, 800);
         return () => clearTimeout(timer);
-    }, [token, allPosts.length]);
+    }, [token, allPosts]);
 
     const filteredPosts = useMemo(() => {
         return allPosts
@@ -209,7 +210,7 @@ export default function Trending() {
                     new Date(b.submission_date) - new Date(a.submission_date)
                 );
             });
-    }, [allPosts, priority, onlyCritical, sortBy, statusPriority]);
+    }, [allPosts, priority, onlyCritical, statusPriority]);
 
     const formatDate = (d) => {
         const date = new Date(d);
@@ -320,7 +321,6 @@ export default function Trending() {
                             <button
                                 onClick={() => {
                                     setPriority("all");
-                                    setSortBy("none");
                                     setOnlyCritical(false);
                                     setSearchQuery("");
                                     setSearchAllComplaints(false);

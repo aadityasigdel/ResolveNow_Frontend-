@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import useFetchData from "../../../../hooks/FetchData.js";
 import Button from "../../../../shared/ui/Button";
 
-export default function FriendsSidebar() {
+export default function FriendsSidebar({ className = "" }) {
     const token = useSelector((state) => state.auth.token);
     const {
         fetchData,
@@ -19,12 +19,12 @@ export default function FriendsSidebar() {
         if (token) {
             fetchData(import.meta.env.VITE_API_BASE_URL + "/api/friend/list", token);
         }
-    }, [token]);
+    }, [fetchData, token]);
 
     const friends = response?.data || [];
 
     return (
-        <aside className="app-sidebar hidden md:flex w-72">
+        <aside className={`app-sidebar app-sidebar--friends w-72 ${className}`.trim()}>
             <div className="app-sidebar-header">Friends</div>
 
             <div className="flex-1 overflow-y-auto p-3 space-y-2">

@@ -74,8 +74,8 @@ export default function FlagComplaintModal({ isOpen, onClose, complaintId, onSuc
                 setSuccess(false);
                 onClose();
             }, 1300);
-        } catch (err) {
-            
+        } catch (error) {
+            console.error("Unable to flag complaint:", error);
         } finally {
             setSubmitting(false);
         }

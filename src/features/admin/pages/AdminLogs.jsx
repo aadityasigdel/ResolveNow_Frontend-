@@ -36,7 +36,7 @@ export default function AdminLogs() {
         if (token) {
             fetchData(`${import.meta.env.VITE_API_BASE_URL}/admin/logs?page=${page}&limit=${PAGE_SIZE}`, token);
         }
-    }, [token, page]);
+    }, [fetchData, token, page]);
 
     const logs = result?.logs || [];
     const totalPages = result?.pagination?.totalPages || 1;

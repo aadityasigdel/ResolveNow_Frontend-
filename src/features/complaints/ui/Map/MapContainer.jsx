@@ -1,5 +1,5 @@
 import { GoogleMap, useJsApiLoader } from "@react-google-maps/api";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { FaTimes } from "react-icons/fa";
 import ComplaintMarker from "./ComplaintMarker";
 
@@ -35,8 +35,6 @@ export default function MapContainer({
     const [map, setMap] = useState(null);
     const [selectedComplaint, setSelectedComplaint] = useState(null);
     const [nearbyComplaints, setNearbyComplaints] = useState([]);
-    const markersRef = useRef({});
-    const [mapError, setMapError] = useState(null);
 
     const googleMapsApiKey = import.meta.env.VITE_GOOGLE_MAPS_KEY;
 

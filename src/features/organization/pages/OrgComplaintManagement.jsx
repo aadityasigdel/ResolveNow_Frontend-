@@ -50,7 +50,7 @@ export default function OrgComplaintManagement() {
         if (!token || !organizationId) return undefined;
         const timeoutId = setTimeout(loadComplaints, SEARCH_DEBOUNCE_MS);
         return () => clearTimeout(timeoutId);
-    }, [token, organizationId, page, searchTerm, statusFilter]);
+    }, [loadComplaints, token, organizationId, page, searchTerm, statusFilter]);
 
     useEffect(() => {
         if (responseError) toast.error(responseError);

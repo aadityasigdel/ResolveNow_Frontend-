@@ -55,14 +55,11 @@ const PostCard = React.memo(function PostCard({
 
     const {
         deleteData: deleteComplaint,
-        loading: deleteLoading,
         responseError: deleteError,
     } = useDeleteData();
     const {
         postData: postResolve,
-        loading: resolveLoading,
         responseError: resolveError,
-        result: resolveResult,
     } = usePostData();
 
     const [showResolveModal, setShowResolveModal] = useState(false);
@@ -117,26 +114,6 @@ const PostCard = React.memo(function PostCard({
     const openDeleteConfirm = () => {
         setShowMenu(false);
         setShowDeleteConfirm(true);
-    };
-
-    const handleResolve = async () => {
-        try {
-            setActionLoading("resolve");
-            const res = await postResolve(
-                `${import.meta.env.VITE_API_BASE_URL}/api/complaint/report/resolve`,
-                { complaintId },
-                token,
-            );
-
-            if (res) {
-                setShowMenu(false);
-                showToast("Complaint marked as resolved!", "success");
-            }
-        } catch (err) {
-            showToast(err.message || "Failed to resolve complaint");
-        } finally {
-            setActionLoading(null);
-        }
     };
 
     useEffect(() => {
@@ -448,14 +425,14 @@ const PostCard = React.memo(function PostCard({
                         onClick={() => setShowComments(false)}
                     />
 
-                    <div className="modal-panel--dark w-full max-w-2xl max-h-[90vh] flex flex-col animate-in fade-in zoom-in duration-200 p-0">
+                    <div className="modal-panel--themed w-full max-w-2xl max-h-[90vh] flex flex-col animate-in fade-in zoom-in duration-200 p-0">
                         <div className="flex justify-between items-center px-6 py-4 border-b border-line-strong">
-                            <h3 className="font-semibold text-lg flex items-center gap-2 text-paper">
+                            <h3 className="modal-title text-lg flex items-center gap-2">
                                 <FaCommentDots /> Comments & Reviews
                             </h3>
                             <button
                                 onClick={() => setShowComments(false)}
-                                className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-paper/10 text-paper-soft hover:text-paper transition-colors"
+                                className="icon-button rounded-full"
                             >
                                 <FaTimes />
                             </button>
@@ -482,12 +459,12 @@ const PostCard = React.memo(function PostCard({
                         }}
                     />
 
-                    <div className="modal-panel--dark overflow-hidden">
+                    <div className="modal-panel--themed overflow-hidden">
                         <div className="mb-6">
-                            <h2 className="text-paper text-xl font-bold flex items-center gap-2">
+                            <h2 className="modal-title text-xl flex items-center gap-2">
                                 Resolution Proof
                             </h2>
-                            <p className="text-paper-soft text-sm mt-1">
+                            <p className="modal-text mt-1">
                                 Please upload an image showing the completed
                                 work.
                             </p>
@@ -496,7 +473,7 @@ const PostCard = React.memo(function PostCard({
                         {!resolveImage ? (
                             <label className="flex flex-col items-center justify-center w-full h-44 border-2 border-dashed border-line-strong rounded-2xl cursor-pointer hover:border-moss/50 hover:bg-moss/5 transition-all group">
                                 <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                                    <p className="text-sm flex gap-x-2 text-paper-soft">
+                                    <p className="text-sm flex gap-x-2 text-secondary">
                                         <FaCloudUploadAlt /> Click to upload or
                                         drag and drop
                                     </p>
@@ -538,7 +515,7 @@ const PostCard = React.memo(function PostCard({
                                     setShowResolveModal(false);
                                     setResolveImage(null);
                                 }}
-                                className="flex-1 px-4 py-3 text-sm font-medium rounded-xl bg-paper/10 text-paper-soft hover:bg-paper/15 transition-colors"
+                                className="btn btn-secondary flex-1"
                             >
                                 Cancel
                             </button>
@@ -592,7 +569,7 @@ const PostCard = React.memo(function PostCard({
                                 disabled={
                                     actionLoading === "resolve" || !resolveImage
                                 }
-                                className="flex-[1.5] px-4 py-3 text-sm font-bold rounded-xl bg-moss hover:bg-moss-hover text-paper shadow-lg transition-colors disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed"
+                                className="btn btn-primary flex-[1.5]"
                             >
                                 {actionLoading === "resolve" ? (
                                     <span className="flex items-center justify-center gap-2">
@@ -614,17 +591,17 @@ const PostCard = React.memo(function PostCard({
                         onClick={() => setShowDeleteConfirm(false)}
                     />
 
-                    <div className="modal-panel--dark overflow-hidden">
-                        <h2 className="text-paper text-xl font-bold">Delete Complaint</h2>
-                        <p className="text-paper-soft text-sm mt-2">
+                    <div className="modal-panel--themed">
+                        <h2 className="modal-title text-xl">Delete Complaint</h2>
+                        <p className="modal-text">
                             Are you sure you want to delete this complaint? This action cannot be undone.
                         </p>
 
-                        <div className="flex gap-3 mt-8">
+                        <div className="modal-actions">
                             <button
                                 onClick={() => setShowDeleteConfirm(false)}
                                 disabled={actionLoading === "delete"}
-                                className="flex-1 px-4 py-3 text-sm font-medium rounded-xl bg-paper/10 text-paper-soft hover:bg-paper/15 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="btn btn-secondary flex-1"
                             >
                                 Cancel
                             </button>
@@ -632,7 +609,7 @@ const PostCard = React.memo(function PostCard({
                             <button
                                 onClick={handleDelete}
                                 disabled={actionLoading === "delete"}
-                                className="flex-[1.2] px-4 py-3 text-sm font-bold rounded-xl bg-danger hover:bg-danger-hover text-paper shadow-lg transition-colors disabled:opacity-40 disabled:grayscale disabled:cursor-not-allowed"
+                                className="btn btn-danger flex-[1.2]"
                             >
                                 {actionLoading === "delete" ? "Deleting..." : "Delete"}
                             </button>

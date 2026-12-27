@@ -24,7 +24,7 @@ export default function Analytics() {
 
     const [activeMenu, setActiveMenu] = useState("Analytics");
     const [snapshots, setSnapshots] = useState([]);
-    const [selectedReport, setSelectedReport] = useState(null);
+    const [, setSelectedReport] = useState(null);
     const [reportType, setReportType] = useState(1);
     const [timeframe, setTimeframe] = useState("weekly");
     const [successMessage, setSuccessMessage] = useState("");
@@ -55,7 +55,7 @@ export default function Analytics() {
    
     useEffect(() => {
         fetchData(import.meta.env.VITE_API_BASE_URL + "/admin/reports/snapshots", token);
-    }, [token]);
+    }, [fetchData, token]);
 
     useEffect(() => {
         if (result?.snapshots) {
@@ -155,7 +155,7 @@ export default function Analytics() {
             toast.error(deleteError || "Failed to delete snapshot");
             setDeleteTargetId(null);
         }
-    }, [deleteResult, deleteError, fetchData, token]);
+    }, [deleteResult, deleteError, deleteTargetId, fetchData, token]);
 
     return (
         <div data-theme="dark" className="dashboard-shell">

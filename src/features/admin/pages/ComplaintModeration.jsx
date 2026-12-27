@@ -1,6 +1,7 @@
-import { useEffect, useId, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import { toast } from "react-hot-toast";
 import { useSelector } from "react-redux";
+import { useSearchParams } from "react-router-dom";
 import SIDEBAR_MENU from "../../../constants/AdminMenu";
 import useFetchData from "../../../hooks/DynamicFetchData";
 import usePatchData from "../../../hooks/PatchData";
@@ -24,6 +25,8 @@ const DetailRow = ({ label, children }) => (
 
 export default function ComplaintModeration() {
     const token = useSelector((state) => state.auth.token);
+    const [searchParams, setSearchParams] = useSearchParams();
+    const userIdFilter = searchParams.get("userId");
     const uid = useId();
 
     const [statusFilter, setStatusFilter] = useState("open");
@@ -50,16 +53,17 @@ export default function ComplaintModeration() {
             limit: String(PAGE_SIZE),
             status: statusFilter,
         });
+        if (userIdFilter) params.set("userId", userIdFilter);
         return `${import.meta.env.VITE_API_BASE_URL}/admin/flags?${params.toString()}`;
-    }, [page, statusFilter]);
+    }, [page, statusFilter, userIdFilter]);
 
-    const loadFlags = async () => {
+    const loadFlags = useCallback(async () => {
         const res = await fetchData({ url: queueUrl, token });
         if (!res) return;
 
         setFlags(res.flags || []);
-        setPagination(res.pagination || pagination);
-    };
+        setPagination((previous) => res.pagination || previous);
+    }, [fetchData, queueUrl, token]);
 
     const loadFlagDetail = async (flagId) => {
         setSelectedFlagId(flagId);
@@ -72,7 +76,7 @@ export default function ComplaintModeration() {
 
     useEffect(() => {
         loadFlags();
-    }, [queueUrl]);
+    }, [loadFlags]);
 
     useEffect(() => {
         if (responseError) toast.error(responseError);
@@ -133,6 +137,9 @@ export default function ComplaintModeration() {
                         </select>
 
                         <p className="text-sm text-secondary">{pagination.totalItems || 0} flags found</p>
+                        {userIdFilter && (
+                            <button type="button" className="status-pill status-pill--info" onClick={() => setSearchParams({})}>Filtered to user #{userIdFilter} · Clear</button>
+                        )}
                     </div>
 
                     <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">

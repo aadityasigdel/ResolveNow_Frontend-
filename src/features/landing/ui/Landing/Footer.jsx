@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { FaFacebook, FaInstagram, FaLinkedin } from "react-icons/fa";
 import { FaGithub, FaXmark } from "react-icons/fa6";
-import PrivacyPolicy from "../../pages/PrivacyPolicy";
+import PrivacyNotice from "../../pages/PrivacyNotice";
 import TermsService from "../../pages/TermsOfService";
 import LogoImg from "/Image/Logo.png";
 
@@ -117,8 +117,8 @@ const Footer = () => {
                         </button>
 
                         {/* Render Existing Pages */}
-                        {activeModal === "privacy" && <PrivacyPolicy />}
-                        {activeModal === "terms" && <TermsService />}
+                        {activeModal === "privacy" && <PrivacyNotice embedded />}
+                        {activeModal === "terms" && <TermsService embedded />}
                     </div>
                 </div>
             )}

@@ -32,6 +32,7 @@ const AdminLogs = lazy(() => import("../../features/admin/pages/AdminLogs"));
 const ComplaintModeration = lazy(
     () => import("../../features/admin/pages/ComplaintModeration"),
 );
+const OrganizationVerification = lazy(() => import("../../features/admin/pages/OrganizationVerification"));
 
 const Chat = lazy(() => import("../../features/chat/pages/Chat"));
 const ComplaintSubmit = lazy(
@@ -81,8 +82,8 @@ const ResetPasswordPage = lazy(
 const TermsOfService = lazy(
     () => import("../../features/landing/pages/TermsOfService"),
 );
-const PrivacyPolicy = lazy(
-    () => import("../../features/landing/pages/PrivacyPolicy"),
+const PrivacyNotice = lazy(
+    () => import("../../features/landing/pages/PrivacyNotice"),
 );
 const NotFound = lazy(() => import("../../features/landing/pages/NotFound"));
 
@@ -102,7 +103,7 @@ export default function RouteSetup() {
                 <Route path="/forgotpassword" element={<Forgotpassword />} />
                 <Route path="/resetpassword" element={<ResetPasswordPage />} />
                 <Route path="/termsservice" element={<TermsOfService />} />
-                <Route path="/privacypolicy" element={<PrivacyPolicy />} />
+                <Route path="/privacypolicy" element={<PrivacyNotice />} />
                 <Route path="/support" element={<Support />} />
 
                 <Route element={<AuthRoutes />}>
@@ -149,6 +150,7 @@ export default function RouteSetup() {
                         path="/admin/flags"
                         element={<ComplaintModeration />}
                     />
+                    <Route path="/admin/organizations/verification" element={<OrganizationVerification />} />
                     <Route
                         path="/admin/complaints/edit/:complaintId"
                         element={<EditComplaint />}

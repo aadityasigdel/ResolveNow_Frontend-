@@ -6,12 +6,19 @@ import "./App.css";
 import RouteSetup from "./app/router/RouteSetup";
 import { loginSuccess } from "./app/store/AuthSlice";
 import { initTheme } from "./utils/theme";
+import { applyPreferences } from "./utils/preferences";
 
 function App() {
     const dispatch = useDispatch();
 
     useEffect(() => {
         initTheme();
+        try {
+            const raw = localStorage.getItem("rn-preferences");
+            if (raw) applyPreferences(JSON.parse(raw));
+        } catch {
+            // Ignore storage errors
+        }
     }, []);
 
     useEffect(() => {
@@ -30,7 +37,7 @@ function App() {
                         rememberMe: true,
                     }),
                 );
-            } catch (e) {
+            } catch {
                 console.error("Failed to restore auth state");
             }
         }
@@ -38,9 +45,21 @@ function App() {
 
     return (
         <>
-            <Toaster position="top-center" reverseOrder={false} />
+            <Toaster
+                position="top-right"
+                reverseOrder={false}
+                containerStyle={{ top: 80 }}
+            />
             <BrowserRouter>
-                <RouteSetup />
+                <a
+                    href="#main-content"
+                    className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[9999] focus:rounded-lg focus:bg-ink focus:px-4 focus:py-3 focus:text-paper"
+                >
+                    Skip to main content
+                </a>
+                <div id="main-content" tabIndex="-1">
+                    <RouteSetup />
+                </div>
             </BrowserRouter>
         </>
     );

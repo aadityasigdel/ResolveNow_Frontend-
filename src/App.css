@@ -55,6 +55,23 @@ body {
     }
 }
 
+:root[data-reduced-motion="true"] *,
+:root[data-reduced-motion="true"] *::before,
+:root[data-reduced-motion="true"] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+}
+
+:root[data-density="compact"] .feed-card {
+    margin-bottom: 1rem;
+}
+
+:root[data-density="compact"] .panel-body {
+    padding: 1rem;
+}
+
 /*
  * Semantic theme foundations
  * -----------------------------------------------------------------
@@ -297,6 +314,7 @@ body {
     --action-primary-pressed: #1b402a;
 }
 
+:root,
 :root[data-theme="slate"] {
     --surface-app: #edf1f7;
     --surface-raised: #f8fafc;
@@ -341,6 +359,73 @@ body {
     --action-primary: #2563eb;
     --action-primary-hover: #1d4ed8;
     --action-primary-pressed: #1e40af;
+
+    --nav-surface: var(--color-ink);
+    --nav-text: var(--color-paper);
+    --nav-active: rgba(193, 82, 31, 0.20);
+    --nav-hover: rgba(236, 231, 220, 0.05);
+    --nav-border: var(--color-line-strong);
+
+    --status-success-background: var(--color-moss-soft);
+    --status-success-foreground: var(--color-moss-hover);
+    --status-success-border: var(--color-moss);
+    --status-warning-background: var(--color-warning-soft);
+    --status-warning-foreground: #775515;
+    --status-warning-border: var(--color-warning);
+    --status-danger-background: var(--color-danger-soft);
+    --status-danger-foreground: var(--color-danger-hover);
+    --status-danger-border: var(--color-danger);
+    --status-info-background: var(--color-info-soft);
+    --status-info-foreground: #2f526a;
+    --status-info-border: var(--color-info);
+
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-12: 48px;
+    --space-16: 64px;
+
+    --radius-control: 8px;
+    --radius-card: 12px;
+    --radius-panel: 16px;
+    --radius-round: 9999px;
+
+    --shadow-none: none;
+    --shadow-subtle: 0 1px 2px rgb(18 21 26 / 0.06);
+    --shadow-raised: 0 8px 24px rgb(18 21 26 / 0.10);
+    --shadow-overlay: 0 20px 48px rgb(18 21 26 / 0.18);
+    --shadow-focus: 0 0 0 3px rgb(37 99 235 / 0.24);
+
+    --duration-fast: 100ms;
+    --duration-normal: 150ms;
+    --duration-emphasis: 200ms;
+    --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+    --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
+
+    --control-height-sm: 36px;
+    --control-height-md: 44px;
+    --control-height-lg: 48px;
+    --card-padding: 24px;
+    --modal-width-sm: 28rem;
+    --modal-width-md: 32rem;
+    --modal-width-lg: 42rem;
+    --container-content: 64rem;
+    --z-navigation: 50;
+    --z-overlay: 100;
+    --z-toast: 200;
+
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.25rem;
+    --text-2xl: 1.5rem;
+    --text-3xl: 1.875rem;
+    --text-4xl: 2.25rem;
 }
 
 /* Legacy aliases — kept so any old references to --rn-* still resolve. */

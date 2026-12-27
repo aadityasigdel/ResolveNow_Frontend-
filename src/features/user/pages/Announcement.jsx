@@ -14,7 +14,7 @@ export default function Announcement() {
         if (token) {
             fetchData(import.meta.env.VITE_API_BASE_URL + "/api/user/reports", token);
         }
-    }, [token]);
+    }, [fetchData, token]);
 
     useEffect(() => {
         if (result?.success) {

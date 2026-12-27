@@ -99,7 +99,7 @@ function ViewProfileComplaints({ userId, token }) {
                 token,
             );
         }
-    }, [token, userId]);
+    }, [fetchData, token, userId]);
 
     useEffect(() => {
         if (result?.complaints) {
@@ -169,7 +169,7 @@ export default function ViewProfile() {
                 token,
             );
         }
-    }, [userId, token]);
+    }, [fetchUser, userId, token]);
 
     const user = userResult?.data;
 

@@ -1,10 +1,12 @@
 import { UserCircle } from "lucide-react";
 import { useEffect, useState } from "react";
+import { toast } from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { loginSuccess } from "../../../app/store/AuthSlice";
 import useFetchData from "../../../hooks/FetchData.js";
 import usePutData from "../../../hooks/PutData.js";
+import BackButton from "../../../shared/ui/BackButton";
 import AvatarUpload from "../ui/EditUser/AvatarUpload";
 import GeneralInfoForm from "../ui/EditUser/GeneralInfoForm";
 
@@ -42,7 +44,7 @@ export default function EditUser() {
             `${import.meta.env.VITE_API_BASE_URL}/api/user/${userId}`,
             token,
         );
-    }, [userId, token]);
+    }, [fetchData, userId, token]);
 
     useEffect(() => {
         if (userData?.data) {
@@ -68,9 +70,6 @@ export default function EditUser() {
         }
     }, [userData]);
 
-    const handleBack = () => {
-        navigate(-1);
-    };
     const handleChange = (e) => {
         const { name, value } = e.target;
         setFormData((prev) => ({ ...prev, [name]: value }));
@@ -128,19 +127,14 @@ export default function EditUser() {
             dispatch(loginSuccess({ token, user: updateResult.user }));
             navigate(-1);
         } else if (responseError) {
+            toast.error(responseError);
         }
     }, [updateResult, responseError, dispatch, navigate, token]);
 
     return (
         <div className="app-shell">
             <div className="page-container--narrow">
-                <button
-                    onClick={() => navigate(-1)}
-                    className="btn btn-secondary mb-4"
-                    aria-label="Go back"
-                >
-                    Back
-                </button>
+                <BackButton className="mb-4" />
 
                 <div className="panel">
                     <div className="px-8 pt-8 pb-6 bg-recessed border-b border-border">

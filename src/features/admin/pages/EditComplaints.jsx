@@ -5,10 +5,12 @@ import { useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
 import useFetchData from "../../../hooks/FetchData";
 import usePutData from "../../../hooks/PutData";
+import usePostData from "../../../hooks/PostData";
+import useDynamicFetchData from "../../../hooks/DynamicFetchData";
 import Button from "../../../shared/ui/Button";
 
-const PRIORITIES = ["Low", "Medium", "High"];
-const STATUSES = ["Posted", "In Progress", "Resolved", "Rejected"];
+const PRIORITIES = ["Low", "Medium", "High", "Urgent"];
+const STATUSES = ["Submitted", "Under Review", "Assigned", "In Progress", "Resolved", "Reopened", "Declined"];
 
 const EMPTY_FORM = {
     title: "",
@@ -26,14 +28,22 @@ export default function EditComplaint() {
 
     const { fetchData, result } = useFetchData();
     const { putData, loading: saving, responseError } = usePutData();
+    const { postData: assignComplaint, loading: assigning } = usePostData();
+    const { fetchData: fetchAssignees, result: assigneeData } = useDynamicFetchData();
 
     const [form, setForm] = useState(EMPTY_FORM);
+    const [assigneeId, setAssigneeId] = useState("");
+    const [assignees, setAssignees] = useState([]);
 
     useEffect(() => {
         if (token && complaintId) {
             fetchData(`${import.meta.env.VITE_API_BASE_URL}/admin/complaints/${complaintId}`, token);
+            fetchAssignees({
+                url: `${import.meta.env.VITE_API_BASE_URL}/admin/user?limit=100`,
+                token,
+            });
         }
-    }, [complaintId, token]);
+    }, [complaintId, fetchAssignees, fetchData, token]);
 
     useEffect(() => {
         if (result?.complaint) {
@@ -47,6 +57,14 @@ export default function EditComplaint() {
             });
         }
     }, [result]);
+
+    useEffect(() => {
+        if (assigneeData?.success) {
+            setAssignees((assigneeData.users || []).filter((user) =>
+                ["organization", "admin"].includes(user.role) && user.is_active !== false && !user.is_blocked
+            ));
+        }
+    }, [assigneeData]);
 
     useEffect(() => {
         if (responseError) toast.error(responseError);
@@ -63,6 +81,16 @@ export default function EditComplaint() {
 
         toast.success("Complaint updated successfully!");
         navigate(`/admin/complaint/${complaintId}`);
+    };
+
+    const handleAssign = async () => {
+        if (!assigneeId) return toast.error("Select an assignee first");
+        const response = await assignComplaint(
+            `${import.meta.env.VITE_API_BASE_URL}/admin/complaints/${complaintId}/assign`,
+            { assigneeId: Number(assigneeId) },
+            token,
+        );
+        if (response?.success) toast.success("Complaint assigned successfully");
     };
 
     return (
@@ -88,6 +116,17 @@ export default function EditComplaint() {
                             className="form-control"
                             required
                         />
+                    </div>
+
+                    <div>
+                        <label htmlFor={`${uid}-assignee`} className="form-label">Assign to organization/admin</label>
+                        <div className="flex gap-3">
+                            <select id={`${uid}-assignee`} value={assigneeId} onChange={(e) => setAssigneeId(e.target.value)} className="form-control">
+                                <option value="">Select assignee</option>
+                                {assignees.map((user) => <option key={user.user_id} value={user.user_id}>{user.name} ({user.role})</option>)}
+                            </select>
+                            <Button type="button" onClick={handleAssign} isLoading={assigning}>Assign</Button>
+                        </div>
                     </div>
 
                     <div>

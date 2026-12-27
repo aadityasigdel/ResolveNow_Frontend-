@@ -124,7 +124,7 @@ export default function OrgComplaintDetails() {
         if (token && complaintId) {
             fetchData(`${API_URL}/admin/complaints/${complaintId}`, token);
         }
-    }, [complaintId, token]);
+    }, [fetchData, complaintId, token]);
 
     const complaint = result?.complaint;
     const status = localStatus ?? complaint?.status;

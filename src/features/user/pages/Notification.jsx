@@ -102,7 +102,7 @@ export default function Notification() {
         [token, fetchData],
     );
 
-    useEffect(() => { loadPage(1); }, [token]);         
+    useEffect(() => { loadPage(1); }, [loadPage, token]);
 
     useEffect(() => {
         if (responseError) {

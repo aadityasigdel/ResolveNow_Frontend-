@@ -4,17 +4,23 @@ import EditUserField from "./EditUserField";
 export default function EditUserForm({ role, form, onChange, onSubmit, saving, error, onCancel }) {
     return (
         <form onSubmit={onSubmit} className="space-y-6">
-            <div className="panel panel-body">
-                <h2 className="section-title pb-2 divider-b">Edit Profile</h2>
+            <div className="panel overflow-hidden">
+                <div className="bg-control border-b border-border px-6 py-5">
+                    <p className="eyebrow">PROFILE INFORMATION</p>
+                    <h2 className="mt-2 text-xl font-semibold text-primary">Account details</h2>
+                    <p className="mt-1 text-sm text-secondary">Keep the information accurate for notifications and administration.</p>
+                </div>
+                <div className="p-5">
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <EditUserField label="Full Name" name="name" value={form.name} onChange={onChange} />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <EditUserField label="Full Name" name="name" value={form.name} onChange={onChange} placeholder="Enter the user's full name" />
 
                     <EditUserField
                         label="Contact Number"
                         name="contact_number"
                         value={form.contact_number}
                         onChange={onChange}
+                        placeholder="e.g. +977 98XXXXXXXX"
                     />
 
                     <EditUserField
@@ -22,6 +28,7 @@ export default function EditUserForm({ role, form, onChange, onSubmit, saving, e
                         name="address"
                         value={form.address}
                         onChange={onChange}
+                        placeholder="Office address or service area"
                         className="md:col-span-2"
                     />
 
@@ -39,11 +46,16 @@ export default function EditUserForm({ role, form, onChange, onSubmit, saving, e
 
                     {role === "organization" && (
                         <>
+                            <div className="md:col-span-2 rounded-xl border border-border bg-control p-4 -mb-1">
+                                <p className="text-sm font-semibold text-primary">Organization information</p>
+                                <p className="text-xs text-secondary mt-1">This information helps citizens identify the organization responsible for their reports.</p>
+                            </div>
                             <EditUserField
                                 label="Organization Type"
                                 name="org_type"
                                 value={form.org_type}
                                 onChange={onChange}
+                                placeholder="e.g. Municipality, Utility provider"
                             />
 
                             <EditUserField
@@ -51,9 +63,10 @@ export default function EditUserForm({ role, form, onChange, onSubmit, saving, e
                                 name="org_description"
                                 value={form.org_description}
                                 onChange={onChange}
+                                placeholder="Describe the organization, responsibilities, and service area"
                                 textarea
                                 className="md:col-span-2"
-                                rows={4}
+                                rows={3}
                             />
                         </>
                     )}
@@ -65,6 +78,10 @@ export default function EditUserForm({ role, form, onChange, onSubmit, saving, e
                     </div>
                 )}
 
+                <div className="mt-4 rounded-xl border border-border bg-control p-3">
+                    <p className="text-sm font-medium text-primary">Save changes</p>
+                    <p className="text-xs text-secondary mt-1">These updates will be visible immediately across the admin system.</p>
+                </div>
                 <div className="flex flex-col sm:flex-row gap-3 pt-6 mt-4 border-t border-border">
                     <Button type="submit" isLoading={saving}>
                         {saving ? "Saving..." : "Update User"}
@@ -72,6 +89,7 @@ export default function EditUserForm({ role, form, onChange, onSubmit, saving, e
                     <Button variant="secondary" onClick={onCancel}>
                         Cancel
                     </Button>
+                </div>
                 </div>
             </div>
         </form>

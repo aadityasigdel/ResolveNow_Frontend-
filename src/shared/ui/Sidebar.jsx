@@ -6,7 +6,6 @@ import { logout } from "../../app/store/AuthSlice";
 const Sidebar = ({
     menuItems = [],
     headerText = "Navigation",
-    activeMenu,
     onMenuClick,
     className = "",
 }) => {
@@ -125,8 +124,8 @@ const Sidebar = ({
                 aria-label={headerText}
                 role={isOpen ? "dialog" : undefined}
                 aria-modal={isOpen ? "true" : undefined}
-                className={`fixed inset-y-0 left-0 z-50 w-64 p-4 md:p-6 flex flex-col gap-4 bg-ink border-r border-line-strong text-paper shadow-2xl transition-transform duration-150 motion-reduce:transition-none lg:sticky lg:top-0 lg:w-64 lg:translate-x-0 lg:shadow-none ${
-                    isOpen ? "translate-x-0" : "-translate-x-full"
+                className={`fixed inset-y-0 left-0 z-50 w-64 p-4 md:p-6 flex flex-col gap-4 bg-ink border-r border-line-strong text-paper shadow-2xl transition-transform duration-150 motion-reduce:transition-none pointer-events-none lg:pointer-events-auto lg:sticky lg:top-0 lg:h-[100dvh] lg:min-h-screen lg:w-64 lg:translate-x-0 lg:shadow-none ${
+                    isOpen ? "translate-x-0 pointer-events-auto" : "-translate-x-full"
                 } ${className}`}
             >
                 <div className="flex items-center justify-between gap-3">

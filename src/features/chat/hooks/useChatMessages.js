@@ -14,7 +14,7 @@ export function useChatMessages(token, activeConversation) {
                 token
             );
         }
-    }, [token, activeConversation]);
+    }, [fetchData, token, activeConversation]);
 
     useEffect(() => {
         if (result?.data) {

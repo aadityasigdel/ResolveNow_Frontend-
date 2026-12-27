@@ -11,7 +11,7 @@ export default function Vote({ complaintId, onVoteSuccess }) {
         if (result && onVoteSuccess) {
             onVoteSuccess(result);
         }
-    }, [result]);
+    }, [result, onVoteSuccess]);
 
     const handleVote = async () => {
         await postData(

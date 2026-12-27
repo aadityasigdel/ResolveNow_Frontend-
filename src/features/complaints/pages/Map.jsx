@@ -33,7 +33,7 @@ export default function MapPage() {
                 token,
             );
         }
-    }, [token]);
+    }, [fetchData, token]);
 
     const complaints = useMemo(() => {
         if (!Array.isArray(result?.data)) return [];
@@ -67,9 +67,6 @@ export default function MapPage() {
     }, [complaints, search, category]);
 
     useEffect(() => {
-        const searchChanged = search !== prevSearchRef.current;
-        const categoryChanged = category !== prevCategoryRef.current;
-
         prevSearchRef.current = search;
         prevCategoryRef.current = category;
 
@@ -92,7 +89,7 @@ export default function MapPage() {
         ) {
             setFocusedId(filteredComplaints[0].id);
         }
-    }, [filteredComplaints]);
+    }, [category, focusedId, search, filteredComplaints]);
 
     const categories = useMemo(() => {
         return [...new Set(complaints.map((c) => c.category))];

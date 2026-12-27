@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import { useSelector } from "react-redux";
 import SIDEBAR_MENU from "../../../constants/AdminMenu";
@@ -23,11 +23,26 @@ export default function UserManagement() {
 
     const [search, setSearch] = useState("");
     const [roleFilter, setRoleFilter] = useState("");
+    const [pendingRoleChange, setPendingRoleChange] = useState(null);
+
+    useEffect(() => {
+        if (!pendingRoleChange) return undefined;
+        const closeOnEscape = (event) => {
+            if (event.key === "Escape") setPendingRoleChange(null);
+        };
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        document.addEventListener("keydown", closeOnEscape);
+        return () => {
+            document.body.style.overflow = previousOverflow;
+            document.removeEventListener("keydown", closeOnEscape);
+        };
+    }, [pendingRoleChange]);
 
     const { putData, loading: saving } = usePutData();
     const { fetchData: fetchUsers, result: usersData, loading, responseError } = useDynamicFetchData();
 
-    const loadUsers = (pageToLoad = 1) => {
+    const loadUsers = useCallback((pageToLoad = 1) => {
         const queryParams = new URLSearchParams({
             page: pageToLoad,
             limit: PAGE_SIZE,
@@ -40,14 +55,14 @@ export default function UserManagement() {
             url: `${import.meta.env.VITE_API_BASE_URL}/admin/user?${queryParams.toString()}`,
             token: token,
         });
-    };
+    }, [fetchUsers, roleFilter, search, token]);
 
     useEffect(() => {
         const timeoutId = setTimeout(() => {
             loadUsers(1);
         }, SEARCH_DEBOUNCE_MS);
         return () => clearTimeout(timeoutId);
-    }, [search, roleFilter, fetchUsers, token]);
+    }, [loadUsers]);
 
     useEffect(() => {
         if (usersData?.success) {
@@ -74,7 +89,16 @@ export default function UserManagement() {
         }
     };
 
-    const handleRoleChange = async (id, newRole) => {
+    const handleRoleChange = async (id, newRole, user) => {
+        const roleLabel = newRole === "organization" ? "Organization" : newRole === "admin" ? "Administrator" : "Citizen";
+        setPendingRoleChange({ id, newRole, user, roleLabel });
+    };
+
+    const confirmRoleChange = async () => {
+        if (!pendingRoleChange) return;
+        const { id, newRole } = pendingRoleChange;
+        setPendingRoleChange(null);
+
         const response = await putData(
             `${import.meta.env.VITE_API_BASE_URL}/admin/${id}/role`,
             { role: newRole },
@@ -82,7 +106,11 @@ export default function UserManagement() {
         );
 
         if (response?.success) {
-            toast.success("User role updated successfully");
+            toast.success(
+                newRole === "organization"
+                    ? "Role changed. Organization verification is now required."
+                    : "User role updated successfully",
+            );
         } else {
             toast.error(response?.message || response?.error || "Failed to update user role");
             return;
@@ -207,6 +235,30 @@ export default function UserManagement() {
                                 currentUserId={currentUser?.user_id}
                                 disabled={saving}
                             />
+                        </div>
+                    )}
+
+                    {pendingRoleChange && (
+                        <div className="modal-overlay" role="presentation" onMouseDown={() => setPendingRoleChange(null)}>
+                            <div className="modal-backdrop" />
+                            <section className="modal-panel--themed" role="dialog" aria-modal="true" aria-labelledby="role-confirm-title" onMouseDown={(event) => event.stopPropagation()}>
+                                <div className="flex items-start gap-4">
+                                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-status-warning text-status-warning-text text-lg">!</div>
+                                    <div>
+                                        <h2 id="role-confirm-title" className="text-xl font-semibold text-primary">Confirm role change</h2>
+                                        <p className="mt-2 text-sm text-secondary">You are changing access for <strong className="text-primary">{pendingRoleChange.user?.name}</strong>.</p>
+                                    </div>
+                                </div>
+                                <div className="mt-5 rounded-xl border border-border bg-control p-4 text-sm">
+                                    <div className="flex justify-between gap-4"><span className="text-secondary">Current role</span><strong className="capitalize text-primary">{pendingRoleChange.user?.role}</strong></div>
+                                    <div className="mt-3 flex justify-between gap-4"><span className="text-secondary">New role</span><strong className="capitalize text-primary">{pendingRoleChange.roleLabel}</strong></div>
+                                </div>
+                                <p className="mt-4 text-sm leading-relaxed text-secondary">{pendingRoleChange.newRole === "organization" ? "The account will require administrator verification before it can receive citizen complaints." : "This change takes effect immediately and may change what the account can access."}</p>
+                                <div className="mt-6 flex justify-end gap-3">
+                                    <Button variant="secondary" onClick={() => setPendingRoleChange(null)}>Cancel</Button>
+                                    <Button onClick={confirmRoleChange}>Confirm change</Button>
+                                </div>
+                            </section>
                         </div>
                     )}
 

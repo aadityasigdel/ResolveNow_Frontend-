@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import {
     FaEnvelope,
@@ -6,15 +6,14 @@ import {
     FaSpinner
 } from "react-icons/fa";
 import { useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
 import usePostData from "../../../hooks/PostData";
+import BackButton from "../../../shared/ui/BackButton";
 
 export default function Support() {
     const token = useSelector((state) => state.auth.token);
     const user = useSelector((state) => state.auth.user);
 
     const { postData, loading: sending, responseError, result } = usePostData();
-    const navigate = useNavigate();
 
     const [formData, setFormData] = useState({
         name: user?.name || "",
@@ -23,9 +22,6 @@ export default function Support() {
         message: "",
     });
 
-    const [attachedFile, setAttachedFile] = useState(null);
-    const [filePreview, setFilePreview] = useState(null);
-    const fileInputRef = useRef(null);
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
@@ -35,35 +31,6 @@ export default function Support() {
         }));
     };
 
-    const handleFileSelect = (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-
-        const maxSize = 5 * 1024 * 1024;
-        if (file.size > maxSize) {
-            toast.error("File size must be less than 5MB");
-            return;
-        }
-
-        setAttachedFile(file);
-        setFilePreview({
-            name: file.name,
-            size: (file.size / 1024).toFixed(2),
-            type: file.type,
-        });
-    };
-
-    const handleRemoveFile = () => {
-        setAttachedFile(null);
-        setFilePreview(null);
-        if (fileInputRef.current) {
-            fileInputRef.current.value = "";
-        }
-    };
-
-    const handleFileInputClick = () => {
-        fileInputRef.current?.click();
-    };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -84,10 +51,6 @@ export default function Support() {
             formDataToSend.append("email", formData.email);
             formDataToSend.append("subject", formData.subject);
             formDataToSend.append("message", formData.message);
-
-            if (attachedFile) {
-                formDataToSend.append("attachment", attachedFile);
-            }
 
             await postData(
                 `${import.meta.env.VITE_API_BASE_URL}/api/support/send`,
@@ -110,9 +73,8 @@ export default function Support() {
                 subject: "",
                 message: "",
             });
-            handleRemoveFile();
         }
-    }, [result]);
+    }, [result, user?.email, user?.name]);
 
     useEffect(() => {
         if (responseError) {
@@ -123,12 +85,7 @@ export default function Support() {
     return (
         <div className="app-shell">
             <div className="page-container--narrow pt-6 pb-0">
-                <button
-                    onClick={() => navigate(-1)}
-                    className="btn btn-secondary"
-                >
-                    ← Back
-                </button>
+                <BackButton />
             </div>
 
             <div className="page-container--narrow py-12">

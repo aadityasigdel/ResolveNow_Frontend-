@@ -21,7 +21,7 @@ export default function Profile() {
             `${import.meta.env.VITE_API_BASE_URL}/api/user/${userId}`,
             token,
         );
-    }, [userId, token]);
+    }, [fetchData, userId, token]);
 
     useEffect(() => {
         if (responseError) {

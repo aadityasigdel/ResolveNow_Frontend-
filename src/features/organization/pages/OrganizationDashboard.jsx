@@ -10,8 +10,7 @@ import {
     FiTrendingUp,
     FiXCircle,
 } from "react-icons/fi";
-import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
 
 import Sidebar from "../../../shared/ui/Sidebar";
 import SIDEBAR_MENU from "../../../constants/OrganizationMenu";
@@ -120,8 +119,6 @@ function PaginationBar({ page, totalPages, onChange }) {
 
 
 export default function OrganizationDashboard() {
-    const dispatch = useDispatch();
-    const navigate = useNavigate();
     const token = useSelector((state) => state.auth.token);
 
     const {
@@ -138,7 +135,7 @@ export default function OrganizationDashboard() {
         if (!token) return;
         fetchNotifications(`${API_URL}/api/notification/list`, token);
         fetchStats(`${API_URL}/org/dashboard/stats`, token);
-    }, [token]);
+    }, [fetchNotifications, fetchStats, token]);
 
     const [notifications, setNotifications] = useState([]);
     const [activeMenu, setActiveMenu] = useState("Dashboard");

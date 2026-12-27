@@ -32,21 +32,21 @@ const Navbar = () => {
     const mobileMenuToggleRef = useRef(null);
     const profileMenuId = useId();
     const mobileMenuId = useId();
-    const notificationApi = useFetchData();
-    const pendingFriendsApi = useFetchData();
+    const { fetchData: fetchNotifications, result: notificationResult } = useFetchData();
+    const { fetchData: fetchPendingFriends, result: pendingFriendsResult } = useFetchData();
 
     useEffect(() => {
         if (!token) return;
 
-        notificationApi.fetchData(
+        fetchNotifications(
             `${import.meta.env.VITE_API_BASE_URL}/api/notification/list?page=1&limit=50`,
             token,
         );
-        pendingFriendsApi.fetchData(
+        fetchPendingFriends(
             `${import.meta.env.VITE_API_BASE_URL}/api/friend/pending`,
             token,
         );
-    }, [token]);
+    }, [fetchNotifications, fetchPendingFriends, token]);
 
     useEffect(() => {
         if (!dropdownOpen) return undefined;
@@ -119,24 +119,24 @@ const Navbar = () => {
     }, [mobileMenuOpen]);
 
     const unreadNotificationsCount = useMemo(() => {
-        const notificationItems = Array.isArray(notificationApi.result?.data)
-            ? notificationApi.result.data
-            : Array.isArray(notificationApi.result)
-              ? notificationApi.result
+        const notificationItems = Array.isArray(notificationResult?.data)
+            ? notificationResult.data
+            : Array.isArray(notificationResult)
+              ? notificationResult
               : [];
 
         return notificationItems.filter((item) => !item?.is_read).length;
-    }, [notificationApi.result]);
+    }, [notificationResult]);
 
     const pendingFriendRequestsCount = useMemo(() => {
-        const pendingItems = Array.isArray(pendingFriendsApi.result?.data)
-            ? pendingFriendsApi.result.data
-            : Array.isArray(pendingFriendsApi.result)
-              ? pendingFriendsApi.result
+        const pendingItems = Array.isArray(pendingFriendsResult?.data)
+            ? pendingFriendsResult.data
+            : Array.isArray(pendingFriendsResult)
+              ? pendingFriendsResult
               : [];
 
         return pendingItems.length;
-    }, [pendingFriendsApi.result]);
+    }, [pendingFriendsResult]);
 
     const handleLogout = () => {
         dispatch(logout());

@@ -12,12 +12,13 @@ export default function RegisterForm() {
         email: "",
         password: "",
         confirmPassword: "",
+        accountType: "user",
+        orgType: "",
+        orgDescription: "",
     });
 
     const navigate = useNavigate();
-    const [showPopup, setShowPopup] = useState(false);
     const { postData, loading, responseError, result } = usePostData();
-    const [passwordError, setPasswordError] = useState("");
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
@@ -45,24 +46,31 @@ export default function RegisterForm() {
         if (formData.password !== formData.confirmPassword) {
             return toast.error("Passwords do not match!");
         }
+        if (formData.accountType === "organization" && (!formData.orgType || !formData.orgDescription)) {
+            return toast.error("Organization type and description are required!");
+        }
 
-        setPasswordError(""); 
 
         postData(import.meta.env.VITE_API_BASE_URL + "/auth/register", {
             name: formData.name,
             email: formData.email,
             password: formData.password,
+            accountType: formData.accountType,
+            orgType: formData.orgType,
+            orgDescription: formData.orgDescription,
         });
     };
 
     useEffect(() => {
         if (result) {
             toast.success(
-                "Registration Successful! Please check your email to verify.",
+                formData.accountType === "organization"
+                    ? "Application submitted! Verify your email; an admin must approve your organization."
+                    : "Registration successful! Please check your email to verify.",
             );
             setTimeout(() => navigate("/login"), 3000);
         }
-    }, [result, navigate]);
+    }, [result, navigate, formData.accountType]);
 
     useEffect(() => {
         if (responseError) {
@@ -87,6 +95,20 @@ export default function RegisterForm() {
                     placeholder="Enter Your username"
                     onChange={handleChange}
                 />
+                <label className="font-ui text-sm text-ink-soft">
+                    Account type
+                    <select name="accountType" value={formData.accountType} onChange={handleChange} className="form-control mt-1 w-full">
+                        <option value="user">Citizen</option>
+                        <option value="organization">Organization</option>
+                    </select>
+                </label>
+                {formData.accountType === "organization" && <>
+                    <InputField label="Organization type" name="orgType" placeholder="e.g. Municipality, Utility provider" onChange={handleChange} />
+                    <label className="font-ui text-sm text-ink-soft">
+                        Organization description
+                        <textarea name="orgDescription" value={formData.orgDescription} onChange={handleChange} className="form-control mt-1 min-h-24 w-full" placeholder="Describe the organization and the areas it serves" />
+                    </label>
+                </>}
                 <InputField
                     icon={<FaEnvelope />}
                     label="Email"

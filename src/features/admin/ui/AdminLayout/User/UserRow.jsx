@@ -30,6 +30,16 @@ export default function UserRow({ user, onSwitch, onToggleBlock, currentUserId, 
                     {user.role}
                 </span>
             </td>
+            <td>
+                {user.moderation_reports_made > 0 ? (
+                    <div className="flex flex-wrap gap-1">
+                        <button type="button" className="status-pill status-pill--warning" title="View this user's moderation reports" aria-label={`View ${user.moderation_reports_made} moderation reports made by this user`} onClick={(event) => { event.stopPropagation(); navigate(`/admin/flags?userId=${user.user_id}`); }}>{user.moderation_reports_made} flagged</button>
+                        {user.moderation_reports_pending > 0 && <span className="status-pill status-pill--danger" title="Reports awaiting moderation review" aria-label={`${user.moderation_reports_pending} pending moderation reports`}>{user.moderation_reports_pending} pending</span>}
+                    </div>
+                ) : (
+                    <span className="text-muted text-sm">No reports</span>
+                )}
+            </td>
             <td className="text-secondary">{user.contact_number || <span className="text-muted">—</span>}</td>
             <td>
                 <div onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>

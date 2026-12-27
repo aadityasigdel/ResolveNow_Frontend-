@@ -1,18 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CiShare2 } from "react-icons/ci";
 import { FaPlus } from "react-icons/fa";
+import { FaLocationDot } from "react-icons/fa6";
 import { useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
 import useFetchData from "../../../hooks/DynamicFetchData.js";
 import Button from "../../../shared/ui/Button";
 import SkeletonLoader from "../../../shared/ui/SkeletonLoader";
 import { timeAgo } from "../../../utils/timeAgo";
 import Navbar from "../../../widgets/navigation/Navbar";
+import ComplaintSubmitModal from "../ui/ComplaintSubmitModal";
 import Sidebar from "../ui/Homepage/FriendsSidebar";
 import PostCard from "../ui/PostCard";
 
 export default function HomePage() {
-    const navigate = useNavigate();
     const token = useSelector((state) => state.auth.token);
 
     const { fetchData, result, loading, responseError } = useFetchData();
@@ -22,19 +22,33 @@ export default function HomePage() {
     const [hasMore, setHasMore] = useState(true);
     const [location, setLocation] = useState(null);
     const [locationLoading, setLocationLoading] = useState(true);
+    const [showCreateModal, setShowCreateModal] = useState(false);
 
     const observerRef = useRef();
 
 
     useEffect(() => {
-        if (!navigator.geolocation) {
-            setLocation({ lat: 0, lng: 0 });
+        let settled = false;
+        const finishWithoutLocation = () => {
+            if (settled) return;
+            settled = true;
+            setLocation(null);
             setLocationLoading(false);
+        };
+
+        const fallbackTimer = window.setTimeout(finishWithoutLocation, 5000);
+
+        if (!navigator.geolocation) {
+            finishWithoutLocation();
+            window.clearTimeout(fallbackTimer);
             return;
         }
 
         navigator.geolocation.getCurrentPosition(
             (pos) => {
+                if (settled) return;
+                settled = true;
+                window.clearTimeout(fallbackTimer);
                 setLocation({
                     lat: pos.coords.latitude,
                     lng: pos.coords.longitude,
@@ -42,11 +56,12 @@ export default function HomePage() {
                 setLocationLoading(false);
             },
             () => {
-                setLocation({ lat: 0, lng: 0 });
-                setLocationLoading(false);
+                finishWithoutLocation();
             },
-            { timeout: 10000 } 
+            { timeout: 4500, maximumAge: 300000 }
         );
+
+        return () => window.clearTimeout(fallbackTimer);
     }, []);
 
     useEffect(() => {
@@ -58,13 +73,16 @@ export default function HomePage() {
 
    
     useEffect(() => {
-        if (!token || !location || !hasMore) return;
+        if (!token || !hasMore || locationLoading) return;
 
+        const locationQuery = location
+            ? `&lat=${encodeURIComponent(location.lat)}&lng=${encodeURIComponent(location.lng)}`
+            : "";
         fetchData({
-            url: `${import.meta.env.VITE_API_BASE_URL}/api/post/feed?lat=${location.lat}&lng=${location.lng}&page=${page}`,
+            url: `${import.meta.env.VITE_API_BASE_URL}/api/post/feed?page=${page}${locationQuery}`,
             token,
         });
-    }, [token, location, page, hasMore, fetchData]);
+    }, [token, location, locationLoading, page, hasMore, fetchData]);
 
     
     useEffect(() => {
@@ -108,17 +126,24 @@ export default function HomePage() {
 
     
     const handleShareIssue = useCallback(() => {
-        navigate("/Submit");
-    }, [navigate]);
-
-    const handleSharePost = useCallback(async (complaintId) => {
-        const url = `${window.location.origin}/complaint/${complaintId}`;
-        try {
-            await navigator.clipboard.writeText(url);
-        } catch (error) {
-            console.error("Failed to copy link:", error);
-        }
+        setShowCreateModal(true);
     }, []);
+
+    const handleComplaintCreated = useCallback(
+        (newComplaint) => {
+            if (!newComplaint) return;
+            setAllPosts((prev) => [
+                {
+                    ...newComplaint,
+                    has_image: Boolean(newComplaint.img_proof),
+                    vote_count: 0,
+                    feedback_count: 0,
+                },
+                ...prev,
+            ]);
+        },
+        [],
+    );
 
     const handleVoteSuccess = useCallback((updatedData) => {
         setAllPosts((prev) =>
@@ -173,12 +198,12 @@ export default function HomePage() {
     }, [allPosts, statusPriority]);
 
     return (
-        <div className="app-shell flex flex-col">
+        <div className="app-shell app-shell--feed flex flex-col">
             <Navbar />
-            <div className="flex flex-1">
+            <div className="flex flex-1 min-h-0">
                 <Sidebar className="hidden md:block w-64 flex-shrink-0" />
 
-                <main className="flex-1 max-w-3xl mx-auto w-full px-4 py-6 md:px-8 md:py-8">
+                <main className="feed-scroll flex-1 max-w-3xl mx-auto w-full px-4 py-6 md:px-8 md:py-8">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-6 border-b border-border">
                         <div>
                             <h1 className="page-title text-2xl sm:text-3xl">
@@ -188,14 +213,6 @@ export default function HomePage() {
                                 Nearby issues reported by your community
                             </p>
                         </div>
-                        <Button
-                            variant="primary"
-                            onClick={handleShareIssue}
-                            className="flex items-center gap-2 shrink-0"
-                        >
-                            <CiShare2 className="text-lg" />
-                            Share New Issue
-                        </Button>
                     </div>
 
                     {responseError && (
@@ -216,9 +233,29 @@ export default function HomePage() {
                     {!loading && !responseError && allPosts.length === 0 && (
                         <div className="empty-state">
                             {locationLoading ? (
-                                <div className="flex flex-col items-center gap-3">
-                                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-ink"></div>
-                                    <p>Getting your location...</p>
+                                <div role="status" aria-live="polite">
+                                    <div className="feed-location-loading">
+                                        <div className="feed-location-loading__icon">
+                                            <FaLocationDot aria-hidden="true" />
+                                        </div>
+                                        <div>
+                                            <p className="text-primary font-semibold text-base">
+                                                Finding issues near you
+                                            </p>
+                                            <p className="text-secondary text-sm mt-1">
+                                                Personalizing your community feed…
+                                            </p>
+                                        </div>
+                                        <div className="feed-loading-pulse" aria-hidden="true">
+                                            <span />
+                                            <span />
+                                            <span />
+                                        </div>
+                                    </div>
+                                    <div className="feed-skeleton-stack" aria-hidden="true">
+                                        <SkeletonLoader />
+                                        <SkeletonLoader />
+                                    </div>
                                 </div>
                             ) : (
                                 <div>
@@ -226,7 +263,7 @@ export default function HomePage() {
                                     <p className="text-[10px] text-ink-soft/70 mb-2">
                                         Coords: {location?.lat?.toFixed(4)}, {location?.lng?.toFixed(4)}
                                     </p>
-                                    {location?.lat === 0 && location?.lng === 0 && (
+                                    {location === null && !locationLoading && (
                                         <p className="text-xs text-warning">
                                             Note: Location is disabled. We're showing global results.
                                         </p>
@@ -251,11 +288,11 @@ export default function HomePage() {
                                     avatar={complaint.user_avatar}
                                     timeAgo={timeAgo(complaint.submission_date)}
                                     distance={
-                                        complaint.distance_km
+                                        location && Number.isFinite(Number(complaint.distance_km))
                                             ? `${complaint.distance_km.toFixed(
                                                   1,
                                               )} km`
-                                            : "Nearby"
+                                            : null
                                     }
                                     title={complaint.title}
                                     description={complaint.description}
@@ -302,12 +339,20 @@ export default function HomePage() {
 
                     <button
                         onClick={handleShareIssue}
-                        className="fab-button md:hidden"
+                        className="share-fab"
+                        aria-label="Share New Issue"
                     >
-                        <FaPlus className="text-2xl" />
+                        <CiShare2 className="text-xl" />
+                        <span>Share New Issue</span>
                     </button>
                 </main>
             </div>
+
+            <ComplaintSubmitModal
+                isOpen={showCreateModal}
+                onClose={() => setShowCreateModal(false)}
+                onSuccess={handleComplaintCreated}
+            />
         </div>
     );
 }

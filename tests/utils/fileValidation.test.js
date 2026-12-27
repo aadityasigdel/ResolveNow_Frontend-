@@ -214,10 +214,10 @@ describe("P0-D: Client-Side File Upload Guardrails (SEC-07, CQ-05)", () => {
     });
 
     describe("5. Component Integration & Memory Leak Prevention (CQ-05)", () => {
-        it("ComplaintSubmit.jsx should contain fileInputRef, revokeBlobUrl, and accept whitelist", () => {
+        it("ComplaintSubmitModal.jsx should contain fileInputRef, revokeBlobUrl, and accept whitelist", () => {
             const componentPath = path.resolve(
                 __dirname,
-                "../../src/features/complaints/pages/ComplaintSubmit.jsx"
+                "../../src/features/complaints/ui/ComplaintSubmitModal.jsx"
             );
             const source = fs.readFileSync(componentPath, "utf8");
 

@@ -7,7 +7,8 @@ const LoginForm = lazy(
     () => import("../ui/Login/LoginForm"),
 );
 
-const FeatureTag = memo(function FeatureTag({ icon: Icon, text, colorClass }) {
+const FeatureTag = memo(function FeatureTag({ icon, text, colorClass }) {
+    const Icon = icon;
     return (
         <div className="flex items-center gap-2">
             <Icon className={`${colorClass} text-lg`} />

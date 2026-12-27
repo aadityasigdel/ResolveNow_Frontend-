@@ -29,9 +29,10 @@ const StatsCard = ({
     value,
     change,
     trend = [],
-    icon: Icon,
+    icon,
     status = "info",
 }) => {
+    const Icon = icon;
     const isPositive = change >= 0;
     const formattedValue =
         typeof value === "number" ? value.toLocaleString() : value;

@@ -36,7 +36,7 @@ export default function RoleButton({ user, onSwitch, onToggleBlock, currentUserI
 
     const handleRoleSelect = (roleKey) => {
         if (roleKey !== user.role) {
-            onSwitch(user.user_id, roleKey);
+            onSwitch(user.user_id, roleKey, user);
         }
         setIsOpen(false);
     };

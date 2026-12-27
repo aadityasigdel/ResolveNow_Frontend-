@@ -3,6 +3,8 @@ import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../../../widgets/navigation/Navbar";
 import SecuritySettingsForm from "../ui/EditUser/SecuritySettingsForm";
+import AccountActionsSettings from "../ui/Settings/AccountActionsSettings";
+import PreferencesSettings from "../ui/Settings/PreferencesSettings";
 import ThemeSettings from "../ui/Settings/ThemeSettings";
 
 export default function Settings() {
@@ -68,7 +70,11 @@ export default function Settings() {
 
                 <ThemeSettings />
 
+                <PreferencesSettings />
+
                 <SecuritySettingsForm token={token} />
+
+                <AccountActionsSettings />
             </div>
         </div>
     );

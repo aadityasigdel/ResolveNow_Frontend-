@@ -20,8 +20,8 @@ const SocialLogin = () => {
 
     useEffect(() => {
         if (result?.success) {
-            const { token, user } = result;
-            dispatch(loginSuccess({ token, user }));
+            const { token, refreshToken, user } = result;
+            dispatch(loginSuccess({ token, refreshToken, user }));
 
             if (user.role === "admin") {
                 navigate("/admin/dashboard");
